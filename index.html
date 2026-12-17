@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>বিজনেস, কাজ ও পার্টনার ম্যানেজার</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --primary-light: #eef2ff;
+      --teal: #0d9488;
+      --teal-dark: #0f766e;
+      --success: #059669;
+      --success-dark: #047857;
+      --danger: #dc2626;
+      --danger-light: #fee2e2;
+      --warning: #d97706;
+      --bg-gradient: linear-gradient(145deg, #0f172a 0%, #1e1b4b 50%, #0f766e 100%);
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Hind Siliguri', 'Segoe UI', Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-gradient);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 12px 10px 48px;
+      color: var(--text-main);
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      background: var(--surface);
+      width: 100%;
+      max-width: 620px;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .top-bar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 100%);
+      color: #ffffff;
+      padding: 22px 18px 20px;
+      text-align: center;
+    }
+
+    .top-bar h1 { font-size: 1.48rem; font-weight: 700; margin-bottom: 4px; }
+    .top-bar p { font-size: 0.92rem; color: #c7d2fe; }
+
+    .login-wrapper { padding: 28px 20px 34px; text-align: center; }
+    .lock-icon {
+      width: 68px; height: 68px; margin: 0 auto 14px; border-radius: 20px;
+      background: var(--primary-light); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.15);
+    }
+    .login-wrapper h2 { font-size: 1.4rem; color: #1e1b4b; font-weight: 700; }
+    .login-subtitle { font-size: 0.98rem; color: var(--text-muted); margin: 6px 0 22px; }
+
+    .login-form {
+      max-width: 400px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; text-align: left;
+    }
+    .input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: #334155; margin-bottom: 5px; }
+    .input-box { position: relative; }
+    .eye-btn {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: var(--primary-light); border: none; color: var(--primary);
+      cursor: pointer; font-size: 0.85rem; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    }
+    .error-msg {
+      background: var(--danger-light); color: #b91c1c; padding: 12px 14px;
+      border-radius: var(--radius-sm); font-size: 0.94rem; font-weight: 500;
+      display: none; border-left: 4px solid var(--danger);
+    }
+    .info-box {
+      background: #eff6ff; border: 1px solid #bfdbfe; border-left: 4px solid #2563eb;
+      color: #1e40af; padding: 12px 14px; border-radius: var(--radius-sm);
+      font-size: 0.93rem; margin-bottom: 18px; text-align: left;
+    }
+
+    .session-bar {
+      background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .user-meta strong { font-size: 0.98rem; color: var(--text-main); display: block; }
+    .role-pill { padding: 3px 10px; border-radius: 999px; font-weight: 600; font-size: 0.8rem; display: inline-block; margin-top: 2px; }
+    .role-manager { background: #dcfce7; color: #166534; }
+    .role-member { background: #fef3c7; color: #92400e; }
+    .logout-btn {
+      background: var(--danger-light); color: var(--danger); border: 1px solid #fecaca;
+      padding: 8px 14px; border-radius: var(--radius-sm); font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex; background: #f1f5f9; padding: 6px; gap: 6px;
+      border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      flex: 1; min-width: 92px; padding: 10px 8px; border: none; background: transparent;
+      border-radius: var(--radius-sm); font-size: 0.94rem; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; white-space: nowrap;
+    }
+    .tab-btn.active {
+      color: var(--primary); background: #ffffff; font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+
+    .sub-tabs, .period-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .period-tabs { grid-template-columns: repeat(2, 1fr); }
+    @media (min-width: 480px) { .period-tabs { grid-template-columns: repeat(4, 1fr); } }
+    .sub-btn, .period-btn {
+      padding: 10px 6px; border: 1.5px solid var(--border); background: var(--surface-alt);
+      border-radius: var(--radius-sm); font-weight: 600; font-size: 0.88rem; color: #475569;
+      cursor: pointer; text-align: center;
+    }
+    .sub-btn.active, .period-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .card-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px; margin-bottom: 18px;
+    }
+    .card-box h3 { font-size: 1.06rem; font-weight: 700; margin-bottom: 14px; color: #1e293b; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .full-width { grid-column: span 2; }
+    @media (max-width: 440px) { .form-grid { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } }
+
+    input, select {
+      width: 100%; min-height: 46px; padding: 11px 14px; border: 1.5px solid #cbd5e1;
+      border-radius: var(--radius-sm); font-size: 1rem; color: var(--text-main); outline: none; background: #ffffff;
+    }
+    input:focus, select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12); }
+
+    .preview-pill {
+      background: #eef2ff; color: #3730a3; padding: 10px 12px;
+      border-radius: var(--radius-sm); font-size: 0.92rem; border: 1px dashed #a5b4fc;
+    }
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 10px; font-size: 0.94rem; font-weight: 500;
+      color: #334155; background: #ffffff; padding: 10px 12px;
+      border-radius: var(--radius-sm); border: 1px solid var(--border); cursor: pointer;
+    }
+    .checkbox-row input[type="checkbox"] { width: 20px; height: 20px; min-height: auto; margin-top: 2px; flex-shrink: 0; accent-color: var(--primary); }
+
+    .primary-btn {
+      background: var(--primary); color: #fff; border: none; min-height: 48px;
+      padding: 12px 16px; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 700; cursor: pointer; width: 100%;
+    }
+    .primary-btn:hover { background: var(--primary-dark); }
+    .success-btn { background: var(--success); }
+    .success-btn:hover { background: var(--success-dark); }
+    .teal-btn { background: var(--teal); }
+    .teal-btn:hover { background: var(--teal-dark); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 18px; }
+    .stat-card {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 14px 10px; text-align: center;
+    }
+    .stat-card span { display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; }
+    .stat-card strong { font-size: 1.22rem; font-weight: 700; }
+    .income-text { color: var(--success); }
+    .expense-text { color: var(--danger); }
+    .profit-text { color: var(--primary); }
+    .warn-text { color: var(--warning); }
+
+    .profit-highlight, .loss-highlight {
+      display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 8px; font-size: 0.94rem; font-weight: 700;
+    }
+    .profit-highlight { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    .loss-highlight { background: var(--danger-light); color: #b91c1c; border: 1px solid #fca5a5; }
+
+    .net-banner-card {
+      grid-column: span 2; background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%) !important;
+      border: 2px solid #10b981 !important; padding: 16px 12px !important;
+    }
+    .net-banner-card.loss-banner { background: linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%) !important; border-color: #ef4444 !important; }
+
+    .section-title {
+      font-size: 1.05rem; font-weight: 700; margin: 14px 0 10px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .badge { background: var(--primary-light); color: var(--primary); padding: 4px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: 700; }
+
+    .item-list { list-style: none; display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; }
+    .list-item {
+      background: #ffffff; border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 13px 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .list-info { flex: 1; min-width: 0; }
+    .list-info strong { font-size: 1.05rem; word-break: break-word; }
+    .list-info small { color: var(--text-muted); display: block; font-size: 0.9rem; margin-top: 2px; }
+    .btn-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .toggle-btn {
+      background: var(--primary-light); color: var(--primary); border: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .del-btn {
+      background: var(--danger-light); color: var(--danger); border: none;
+      padding: 8px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; cursor: pointer;
+    }
+    .partner-card {
+      background: #ffffff; border: 1px solid var(--border); border-left: 5px solid var(--primary);
+      border-radius: var(--radius-md); padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .empty-msg {
+      text-align: center; color: #94a3b8; background: var(--surface-alt);
+      border: 1px dashed #cbd5e1; border-radius: var(--radius-md); padding: 22px 16px; font-size: 0.95rem;
+    }
+    .viewer-only .manager-only { display: none !important; }
+    .reset-area {
+      text-align: center; padding: 14px; margin-top: 18px;
+      border-radius: var(--radius-md); border: 1px dashed #fca5a5; background: #fff5f5;
+    }
+    .reset-btn {
+      background: #ffffff; border: 1px solid #fca5a5; color: var(--danger);
+      padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="top-bar">
+      <h1>বিজনেস, কাজ ও পার্টনার ম্যানেজার</h1>
+      <p>পণ্য বিক্রি • কাজের তালিকা • দৈনিক/সাপ্তাহিক/মাসিক সামারি</p>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div class="login-wrapper" id="loginScreen">
+      <div class="lock-icon" aria-hidden="true">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h2>লগইন প্যানেল</h2>
+      <p class="login-subtitle" id="loginSubtitle">অনুমোদিত মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন</p>
+
+      <div class="info-box" id="firstSetupNotice" style="display:none;">
+        <strong>প্রথমবার সেটআপ (স্থায়ী অ্যাকাউন্টস ম্যানেজার):</strong> আপনি যে মোবাইল নম্বর ও পাসওয়ার্ড দিয়ে প্রথমবার লগইন করবেন, সেটিই এই অ্যাপের লাইফে স্থায়ী <strong>অ্যাকাউন্টস ম্যানেজার</strong> হিসেবে লক হয়ে যাবে। এরপর থেকে আর কোনো নতুন ম্যানেজার হবে না এবং অন্য কারও ফোনে ইনস্টল করলে সে শুধু <strong>মেম্বার</strong> হিসেবে লগইন করতে পারবে।
+      </div>
+
+      <form class="login-form" id="loginForm">
+        <div class="input-group">
+          <label for="loginMobile">লগইন আইডি / মোবাইল নম্বর</label>
+          <div class="input-box">
+            <input type="tel" id="loginMobile" placeholder="যেমন: 017XXXXXXXX" required />
+          </div>
+        </div>
+        <div class="input-group">
+          <label for="loginPassword">পাসওয়ার্ড</label>
+          <div class="input-box">
+            <input type="password" id="loginPassword" placeholder="আপনার পাসওয়ার্ড লিখুন" required />
+            <button type="button" class="eye-btn" id="togglePassBtn">দেখুন</button>
+          </div>
+        </div>
+        <div class="error-msg" id="loginError"></div>
+        <button type="submit" class="primary-btn" id="loginSubmitBtn">লগইন করুন</button>
+      </form>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="mainAppScreen" style="display:none;">
+      <div class="session-bar">
+        <div class="user-meta">
+          <strong id="activeUserLabel">ব্যবহারকারী</strong>
+          <span class="role-pill" id="activeRoleBadge">রোল</span>
+        </div>
+        <button class="logout-btn" id="logoutBtn">লগআউট</button>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="tab-btn active" data-tab="salesTab">বিক্রি ও কাজ</button>
+        <button class="tab-btn" data-tab="financeTab">আয়-ব্যয়</button>
+        <button class="tab-btn" data-tab="partnerTab">পার্টনার</button>
+        <button class="tab-btn manager-only" data-tab="adminTab">অ্যাডমিন</button>
+      </div>
+
+      <!-- TAB 1 -->
+      <div id="salesTab" class="tab-content active">
+        <div class="sub-tabs">
+          <button class="sub-btn active" data-sub="sellSection">পণ্য বিক্রি</button>
+          <button class="sub-btn" data-sub="workSection">কাজের তালিকা</button>
+          <button class="sub-btn" data-sub="stockSection">স্টক এন্ট্রি</button>
+        </div>
+
+        <div id="sellSection">
+          <div class="card-box manager-only">
+            <h3>নতুন পণ্য বিক্রি এন্ট্রি</h3>
+            <div class="form-grid">
+              <div class="full-width">
+                <select id="sellProductSelect">
+                  <option value="">-- স্টক থেকে পণ্য বাছাই করুন --</option>
+                </select>
+              </div>
+              <div>
+                <input type="number" id="sellQty" placeholder="বিক্রির পরিমাণ" min="1" step="any" />
+              </div>
+              <div>
+                <input type="number" id="sellUnitPrice" placeholder="বিক্রয় দর (৳)" min="0" step="any" />
+              </div>
+              <div class="full-width preview-pill" id="sellPreview">
+                পণ্য বাছাই করলে কেনা দাম ও স্টক দেখাবে।
+              </div>
+              <div class="full-width">
+                <button class="primary-btn success-btn" id="recordSaleBtn">বিক্রি সম্পন্ন করুন</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>পণ্য বিক্রির তালিকা</span>
+            <span class="badge" id="totalSalesBadge">মোট বিক্রি: ৳০</span>
+          </div>
+          <ul class="item-list" id="salesList"></ul>
+        </div>
+
+        <div id="workSection" style="display:none;">
+          <div class="card-box manager-only">
+            <h3>নতুন কাজ এন্ট্রি</h3>
+            <div class="form-grid">
+              <div class="full-width">
+                <input type="text" id="workTitle" placeholder="কাজের বিবরণ (যেমন: প্রিন্ট, অনলাইন কাজ)" />
+              </div>
+              <div>
+                <input type="number" id="workIncome" placeholder="কাজ থেকে আয় (৳)" min="0" step="any" />
+              </div>
+              <div>
+                <input type="number" id="workCost" placeholder="কাজের খরচ (৳)" min="0" step="any" value="0" />
+              </div>
+              <div class="full-width">
+                <button class="primary-btn teal-btn" id="addWorkBtn">কাজের তালিকায় যোগ করুন</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>কাজের তালিকা ও আয়</span>
+            <span class="badge" id="totalWorkBadge">মোট আয়: ৳০</span>
+          </div>
+          <ul class="item-list" id="workList"></ul>
+        </div>
+
+        <div id="stockSection" style="display:none;">
+          <div class="card-box manager-only">
+            <h3>নতুন স্টক এন্ট্রি করুন</h3>
+            <div class="form-grid">
+              <div class="full-width">
+                <input type="text" id="prodName" placeholder="পণ্যের নাম (যেমন: চাল, তেল, টি-শার্ট)" />
+              </div>
+              <div>
+                <input type="number" id="prodQty" placeholder="স্টক পরিমাণ" min="1" step="any" />
+              </div>
+              <div>
+                <input type="number" id="prodBuyPrice" placeholder="কেনা দাম (৳)" min="0" step="any" />
+              </div>
+              <div class="full-width">
+                <input type="number" id="prodSellPrice" placeholder="বিক্রয় মূল্য (৳)" min="0" step="any" />
+              </div>
+              <div class="full-width">
+                <button class="primary-btn" id="addStockBtn">স্টকে যোগ করুন</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">
+            <span>বর্তমান স্টক তালিকা</span>
+            <span class="badge" id="stockValueBadge">স্টক মূল্য: ৳০</span>
+          </div>
+          <ul class="item-list" id="stockList"></ul>
+        </div>
+      </div>
+
+      <!-- TAB 2 -->
+      <div id="financeTab" class="tab-content">
+        <div class="section-title" style="margin-top:0;">
+          <span>সামারি রিপোর্ট দেখুন:</span>
+        </div>
+        <div class="period-tabs">
+          <button class="period-btn active" data-period="daily">আজ (দৈনিক)</button>
+          <button class="period-btn" data-period="weekly">গত ৭ দিন</button>
+          <button class="period-btn" data-period="monthly">গত ৩০ দিন</button>
+          <button class="period-btn" data-period="all">সব সময়</button>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>পণ্য বিক্রি আয়</span>
+            <strong class="income-text" id="sumSalesRev">৳০</strong>
+          </div>
+          <div class="stat-card">
+            <span>কাজের তালিকা আয়</span>
+            <strong class="income-text" id="sumWorkRev">৳০</strong>
+          </div>
+          <div class="stat-card">
+            <span>সর্বমোট আয়</span>
+            <strong class="income-text" id="sumTotalIncome">৳০</strong>
+          </div>
+          <div class="stat-card">
+            <span>সর্বমোট ব্যয়</span>
+            <strong class="expense-text" id="sumTotalExpense">৳০</strong>
+          </div>
+          <div class="stat-card net-banner-card" id="sumNetCard">
+            <span id="sumPeriodLabel" style="font-size:0.95rem; font-weight:700; color:#1e293b;">নির্বাচিত সময়ের নিট লাভ / ক্ষতি</span>
+            <strong id="sumNetProfit" style="font-size:1.5rem;">৳০</strong>
+          </div>
+        </div>
+
+        <div class="card-box manager-only">
+          <h3>অন্যান্য আয় বা দোকানের খরচ</h3>
+          <div class="form-grid">
+            <div class="full-width">
+              <input type="text" id="txDesc" placeholder="বিবরণ (যেমন: দোকান ভাড়া, বিদ্যুৎ বিল)" />
+            </div>
+            <div>
+              <input type="number" id="txAmount" placeholder="টাকার পরিমাণ (৳)" min="1" step="any" />
+            </div>
+            <div>
+              <select id="txType">
+                <option value="expense">ব্যয় / খরচ (-)</option>
+                <option value="income">অতিরিক্ত আয় (+)</option>
+              </select>
+            </div>
+            <div class="full-width">
+              <button class="primary-btn" id="addTxBtn">হিসাবে যুক্ত করুন</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>অতিরিক্ত আয়-ব্যয়ের তালিকা</span>
+        </div>
+        <ul class="item-list" id="financeList"></ul>
+      </div>
+
+      <!-- TAB 3 -->
+      <div id="partnerTab" class="tab-content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span>বণ্টনযোগ্য নিট লাভ/ক্ষতি</span>
+            <strong id="partnerPoolAmount" style="font-size:1.28rem;">৳০</strong>
+          </div>
+          <div class="stat-card">
+            <span>মোট বরাদ্দ রেশিও</span>
+            <strong class="profit-text" id="totalRatioBadge">০%</strong>
+          </div>
+        </div>
+
+        <div class="card-box manager-only">
+          <h3>নতুন পার্টনার যুক্ত করুন</h3>
+          <div class="form-grid">
+            <div>
+              <input type="text" id="partnerName" placeholder="পার্টনারের নাম" />
+            </div>
+            <div>
+              <input type="number" id="partnerRatio" placeholder="শেয়ার রেশিও (%)" min="1" max="100" step="any" />
+            </div>
+            <div class="full-width">
+              <button class="primary-btn" id="addPartnerBtn">পার্টনার যোগ করুন</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>পার্টনারদের লাভ-ক্ষতির হিসাব</span>
+          <span class="badge" id="partnerCountBadge">০ জন পার্টনার</span>
+        </div>
+        <ul class="item-list" id="partnerList"></ul>
+      </div>
+
+      <!-- TAB 4 -->
+      <div id="adminTab" class="tab-content manager-only">
+        <div class="card-box">
+          <h3>অ্যাকাউন্টস ম্যানেজার (স্থায়ীভাবে লককৃত)</h3>
+          <div id="managerSummaryBox" style="font-size:0.96rem; line-height:1.7;"></div>
+        </div>
+
+        <div class="card-box">
+          <h3>নতুন মেম্বার অ্যাকাউন্ট তৈরি করুন</h3>
+          <div class="form-grid">
+            <div>
+              <input type="text" id="memberName" placeholder="মেম্বারের নাম" />
+            </div>
+            <div>
+              <input type="tel" id="memberMobile" placeholder="মেম্বারের আইডি / মোবাইল নম্বর" />
+            </div>
+            <div class="full-width">
+              <input type="text" id="memberPassword" placeholder="মেম্বারের পাসওয়ার্ড সেট করুন" />
+            </div>
+            <div class="full-width">
+              <label class="checkbox-row">
+                <input type="checkbox" id="memberCanView" checked />
+                <span>লগইন ও দেখার অনুমতি দিন (শুধু দেখতে পারবে, এডিট করতে পারবে না)</span>
+              </label>
+            </div>
+            <div class="full-width">
+              <button class="primary-btn" id="addMemberBtn">মেম্বার অ্যাকাউন্ট খুলুন</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-title">
+          <span>অনুমোদিত মেম্বার তালিকা</span>
+          <span class="badge" id="memberCountBadge">০ জন মেম্বার</span>
+        </div>
+        <ul class="item-list" id="memberList"></ul>
+
+        <div class="reset-area">
+          <button class="reset-btn" id="resetBusinessDataBtn">শুধু বিজনেস ডেটা রিসেট করুন</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    /* ================= FIREBASE CONFIG ================= */
+    const firebaseConfig = {
+      apiKey: "AIzaSyBk8zuSHDpL_pg6Xs_0nynZrx3zkHi14es",
+      authDomain: "nuba-cb797.firebaseapp.com",
+      projectId: "nuba-cb797",
+      storageBucket: "nuba-cb797.firebasestorage.app",
+      messagingSenderId: "440910388272",
+      appId: "1:440910388272:web:43f84786634256281121f5",
+      measurementId: "G-NTDNBF1PFN"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const AUTH_DOC = doc(db, "business_app", "auth_state");
+    const DATA_DOC = doc(db, "business_app", "records_data");
+
+    const AUTH_KEY = 'biz_auth_system_v2';
+    const DATA_KEY = 'biz_records_v2';
+    const DEVICE_TAG_KEY = 'biz_device_identity_v1';
+    const PRESET_MEMBERS = [];
+
+    let deviceId = localStorage.getItem(DEVICE_TAG_KEY);
+    if (!deviceId) {
+      deviceId = 'DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      localStorage.setItem(DEVICE_TAG_KEY, deviceId);
+    }
+
+    let authState = JSON.parse(localStorage.getItem(AUTH_KEY)) || {
+      manager: null,
+      managerDeviceId: null,
+      members: [...PRESET_MEMBERS],
+      activeSession: null
+    };
+
+    if (!Array.isArray(authState.members)) authState.members = [];
+    PRESET_MEMBERS.forEach(pm => {
+      if (!authState.members.some(m => m.mobile === pm.mobile)) authState.members.push({ ...pm });
+    });
+
+    let records = JSON.parse(localStorage.getItem(DATA_KEY)) || {
+      products: [],
+      sales: [],
+      works: [],
+      transactions: [],
+      partners: [
+        { id: 1, name: 'পার্টনার ১', ratio: 20 },
+        { id: 2, name: 'পার্টনার ২', ratio: 20 },
+        { id: 3, name: 'পার্টনার ৩', ratio: 20 },
+        { id: 4, name: 'পার্টনার ৪', ratio: 20 },
+        { id: 5, name: 'পার্টনার ৫', ratio: 20 }
+      ]
+    };
+
+    if (!records.works) records.works = [];
+    let selectedPeriod = 'daily';
+
+    async function saveAuth() {
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+      try {
+        await setDoc(AUTH_DOC, {
+          manager: authState.manager,
+          managerDeviceId: authState.managerDeviceId,
+          members: authState.members
+        });
+      } catch (e) {
+        console.error("Auth সেভ হতে সমস্যা হয়েছে:", e);
+      }
+    }
+
+    async function saveRecords() {
+      localStorage.setItem(DATA_KEY, JSON.stringify(records));
+      try {
+        await setDoc(DATA_DOC, records);
+      } catch (e) {
+        console.error("Records সেভ হতে সমস্যা হয়েছে:", e);
+      }
+    }
+
+    function normalizeMobile(m) { return (m || '').trim().replace(/\s+/g, ''); }
+    function formatMoney(num) {
+      return '৳' + Number(num || 0).toLocaleString('bn-BD', { maximumFractionDigits: 2 });
+    }
+
+    function isInPeriod(timestamp, period) {
+      if (!timestamp || period === 'all') return true;
+      const now = new Date();
+      const itemDate = new Date(timestamp);
+      if (period === 'daily') return itemDate.toDateString() === now.toDateString();
+      const diffDays = (now.getTime() - itemDate.getTime()) / (1000 * 60 * 60 * 24);
+      if (period === 'weekly') return diffDays <= 7;
+      if (period === 'monthly') return diffDays <= 30;
+      return true;
+    }
+
+    /* ================= AUTH & AUTO-LOGIN ================= */
+    const loginScreen = document.getElementById('loginScreen');
+    const mainAppScreen = document.getElementById('mainAppScreen');
+    const appShell = document.getElementById('appShell');
+    const loginForm = document.getElementById('loginForm');
+    const loginMobile = document.getElementById('loginMobile');
+    const loginPassword = document.getElementById('loginPassword');
+    const loginError = document.getElementById('loginError');
+    const loginSubtitle = document.getElementById('loginSubtitle');
+    const loginSubmitBtn = document.getElementById('loginSubmitBtn');
+    const firstSetupNotice = document.getElementById('firstSetupNotice');
+
+    document.getElementById('togglePassBtn').addEventListener('click', (e) => {
+      const isPass = loginPassword.type === 'password';
+      loginPassword.type = isPass ? 'text' : 'password';
+      e.target.textContent = isPass ? 'লুকান' : 'দেখুন';
+    });
+
+    function showError(msg) { loginError.textContent = msg; loginError.style.display = 'block'; }
+    function hideError() { loginError.style.display = 'none'; }
+    function canSetupFirstManager() { return !authState.manager && !authState.managerDeviceId; }
+
+    function refreshLoginUI() {
+      hideError();
+      if (canSetupFirstManager()) {
+        firstSetupNotice.style.display = 'block';
+        loginSubtitle.textContent = 'প্রথম লগইনেই আপনার নম্বর ও পাসওয়ার্ড স্থায়ী ম্যানেজার হিসেবে লক হবে';
+        loginSubmitBtn.textContent = 'ম্যানেজার লক ও লগইন করুন';
+      } else {
+        firstSetupNotice.style.display = 'none';
+        loginSubtitle.textContent = 'শুধুমাত্র অনুমোদিত মেম্বার আইডি/নম্বর ও পাসওয়ার্ড দিয়ে লগইন করুন';
+        loginSubmitBtn.textContent = 'লগইন করুন';
+      }
+    }
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      hideError();
+      const mobile = normalizeMobile(loginMobile.value);
+      const password = loginPassword.value;
+
+      if (!mobile || !password) { showError('মোবাইল নম্বর/আইডি এবং পাসওয়ার্ড দিন।'); return; }
+
+      if (canSetupFirstManager()) {
+        authState.manager = { name: 'অ্যাকাউন্টস ম্যানেজার', mobile, password, locked: true, deviceId };
+        authState.managerDeviceId = deviceId;
+        authState.activeSession = { role: 'manager', name: authState.manager.name, mobile };
+        saveAuth();
+        loginMobile.value = ''; loginPassword.value = '';
+        enterApp();
+        return;
+      }
+
+      if (authState.manager && mobile === authState.manager.mobile) {
+        if (deviceId !== authState.managerDeviceId) {
+          showError('ম্যানেজার অ্যাকাউন্টটি শুধুমাত্র মূল ডিভাইসে লক করা। এই ডিভাইসে সাধারণ মেম্বার হিসেবে লগইন করুন।');
+          return;
+        }
+        if (password === authState.manager.password) {
+          authState.activeSession = { role: 'manager', name: authState.manager.name, mobile };
+          saveAuth();
+          loginMobile.value = ''; loginPassword.value = '';
+          enterApp();
+        } else showError('অ্যাকাউন্টস ম্যানেজারের পাসওয়ার্ড সঠিক নয়।');
+        return;
+      }
+
+      const member = authState.members.find(m => normalizeMobile(m.mobile) === mobile);
+      if (!member) { showError('এই আইডি বা মোবাইল নম্বরটি অনুমোদিত নয়।'); return; }
+      if (member.password !== password) { showError('ভুল পাসওয়ার্ড! অনুমোদিত পাসওয়ার্ড দিন।'); return; }
+      if (!member.canView) { showError('এই মেম্বার অ্যাকাউন্টের লগইন/দেখার অনুমতি বন্ধ আছে।'); return; }
+
+      authState.activeSession = { role: 'member', name: member.name, mobile: member.mobile };
+      saveAuth();
+      loginMobile.value = ''; loginPassword.value = '';
+      enterApp();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      authState.activeSession = null;
+      localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+      mainAppScreen.style.display = 'none';
+      loginScreen.style.display = 'block';
+      appShell.classList.remove('viewer-only');
+      refreshLoginUI();
+    });
+
+    function enterApp() {
+      const session = authState.activeSession;
+      if (!session) return;
+      loginScreen.style.display = 'none';
+      mainAppScreen.style.display = 'block';
+      const isManager = session.role === 'manager' && deviceId === authState.managerDeviceId;
+      appShell.classList.toggle('viewer-only', !isManager);
+      document.getElementById('activeUserLabel').textContent = `${session.name} (${session.mobile})`;
+      const badge = document.getElementById('activeRoleBadge');
+      badge.textContent = isManager ? 'অ্যাকাউন্টস ম্যানেজার (লককৃত)' : 'সাধারণ মেম্বার (শুধু দেখা)';
+      badge.className = isManager ? 'role-pill role-manager' : 'role-pill role-member';
+      activateTab('salesTab');
+      renderAll();
+    }
+
+    /* ================= TABS ================= */
+    function activateTab(tabId) {
+      const isManager = authState.activeSession?.role === 'manager' && deviceId === authState.managerDeviceId;
+      if (tabId === 'adminTab' && !isManager) tabId = 'salesTab';
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.toggle('active', c.id === tabId));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isManager = authState.activeSession?.role === 'manager' && deviceId === authState.managerDeviceId;
+        if (btn.dataset.tab === 'adminTab' && !isManager) return;
+        activateTab(btn.dataset.tab);
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.sub-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.sub-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ['sellSection', 'workSection', 'stockSection'].forEach(id => {
+          document.getElementById(id).style.display = btn.dataset.sub === id ? 'block' : 'none';
+        });
+      });
+    });
+
+    document.querySelectorAll('.period-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedPeriod = btn.dataset.period;
+        renderFinance();
+      });
+    });
+
+    function hasManagerAccess() {
+      return authState.activeSession?.role === 'manager' && deviceId === authState.managerDeviceId;
+    }
+
+    /* ================= STOCK ================= */
+    document.getElementById('addStockBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const name = document.getElementById('prodName').value.trim();
+      const qty = parseFloat(document.getElementById('prodQty').value);
+      const buyPrice = parseFloat(document.getElementById('prodBuyPrice').value);
+      const sellPrice = parseFloat(document.getElementById('prodSellPrice').value);
+      if (!name || isNaN(qty) || qty <= 0 || isNaN(buyPrice) || buyPrice < 0 || isNaN(sellPrice) || sellPrice < 0) {
+        alert('পণ্যের তথ্য সঠিকভাবে দিন।'); return;
+      }
+      const existing = records.products.find(p => p.name.toLowerCase() === name.toLowerCase());
+      if (existing) { existing.stock += qty; existing.buyPrice = buyPrice; existing.sellPrice = sellPrice; }
+      else records.products.push({ id: Date.now(), name, stock: qty, buyPrice, sellPrice });
+      document.getElementById('prodName').value = '';
+      document.getElementById('prodQty').value = '';
+      document.getElementById('prodBuyPrice').value = '';
+      document.getElementById('prodSellPrice').value = '';
+      saveRecords(); renderAll();
+    });
+
+    function renderStock() {
+      const isManager = hasManagerAccess();
+      const stockList = document.getElementById('stockList');
+      const select = document.getElementById('sellProductSelect');
+      stockList.innerHTML = '';
+      select.innerHTML = '<option value="">-- স্টক থেকে পণ্য বাছাই করুন --</option>';
+      let totalVal = 0;
+      if (records.products.length === 0) stockList.innerHTML = '<li class="empty-msg">স্টকে কোনো পণ্য নেই।</li>';
+      records.products.forEach(p => {
+        totalVal += p.stock * p.buyPrice;
+        if (p.stock > 0) {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = `${p.name} (স্টক: ${p.stock} | দর: ৳${p.sellPrice})`;
+          select.appendChild(opt);
+        }
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<div class="list-info"><strong>${p.name}</strong> — স্টক: ${p.stock}<small>কেনা: ৳${p.buyPrice} | বিক্রয়: ৳${p.sellPrice}</small></div>`;
+        if (isManager) {
+          const del = document.createElement('button');
+          del.className = 'del-btn'; del.textContent = 'মুছুন';
+          del.addEventListener('click', () => {
+            records.products = records.products.filter(x => x.id !== p.id);
+            saveRecords(); renderAll();
+          });
+          li.appendChild(del);
+        }
+        stockList.appendChild(li);
+      });
+      document.getElementById('stockValueBadge').textContent = `স্টক মূল্য: ${formatMoney(totalVal)}`;
+    }
+
+    /* ================= PRODUCT SALES ================= */
+    const sellProductSelect = document.getElementById('sellProductSelect');
+    sellProductSelect.addEventListener('change', () => {
+      const prod = records.products.find(p => p.id == sellProductSelect.value);
+      document.getElementById('sellUnitPrice').value = prod ? prod.sellPrice : '';
+      document.getElementById('sellPreview').innerHTML = prod
+        ? `বর্তমান স্টক: <strong>${prod.stock}</strong> | কেনা দাম: <strong>৳${prod.buyPrice}</strong>`
+        : 'পণ্য বাছাই করলে কেনা দাম ও স্টক দেখাবে।';
+    });
+
+    document.getElementById('recordSaleBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const prod = records.products.find(p => p.id == sellProductSelect.value);
+      const qty = parseFloat(document.getElementById('sellQty').value);
+      const unitPrice = parseFloat(document.getElementById('sellUnitPrice').value);
+      if (!prod || isNaN(qty) || qty <= 0 || qty > prod.stock || isNaN(unitPrice) || unitPrice < 0) {
+        alert('পণ্য, পরিমাণ (স্টকের মধ্যে) এবং সঠিক বিক্রয় দর দিন।'); return;
+      }
+      prod.stock -= qty;
+      const now = Date.now();
+      records.sales.unshift({
+        id: now, timestamp: now, productId: prod.id, productName: prod.name,
+        qty, buyPrice: prod.buyPrice, sellPrice: unitPrice,
+        totalSell: qty * unitPrice, totalCost: qty * prod.buyPrice,
+        profit: (qty * unitPrice) - (qty * prod.buyPrice),
+        date: new Date(now).toLocaleDateString('bn-BD')
+      });
+      document.getElementById('sellQty').value = '';
+      document.getElementById('sellUnitPrice').value = '';
+      sellProductSelect.value = '';
+      document.getElementById('sellPreview').textContent = 'পণ্য বাছাই করলে কেনা দাম ও স্টক দেখাবে।';
+      saveRecords(); renderAll();
+    });
+
+    function renderSales() {
+      const isManager = hasManagerAccess();
+      const list = document.getElementById('salesList');
+      list.innerHTML = '';
+      let sum = 0;
+      if (records.sales.length === 0) list.innerHTML = '<li class="empty-msg">কোনো বিক্রি এন্ট্রি করা হয়নি।</li>';
+      records.sales.forEach(s => {
+        sum += s.totalSell;
+        const pClass = s.profit >= 0 ? 'profit-highlight' : 'loss-highlight';
+        const pLabel = s.profit >= 0 ? `লাভ: ${formatMoney(s.profit)}` : `ক্ষতি: ${formatMoney(s.profit)}`;
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<div class="list-info"><strong>${s.productName}</strong> (${s.qty} একক × ৳${s.sellPrice})<small>বিক্রি: ৳${s.totalSell} | কেনা: ৳${s.totalCost} (${s.date})</small><span class="${pClass}">${pLabel}</span></div>`;
+        if (isManager) {
+          const del = document.createElement('button');
+          del.className = 'del-btn'; del.textContent = 'বাতিল';
+          del.addEventListener('click', () => {
+            const p = records.products.find(x => x.id === s.productId);
+            if (p) p.stock += s.qty;
+            records.sales = records.sales.filter(x => x.id !== s.id);
+            saveRecords(); renderAll();
+          });
+          li.appendChild(del);
+        }
+        list.appendChild(li);
+      });
+      document.getElementById('totalSalesBadge').textContent = `মোট বিক্রি: ${formatMoney(sum)}`;
+    }
+
+    /* ================= WORK / SERVICES LIST ================= */
+    document.getElementById('addWorkBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const title = document.getElementById('workTitle').value.trim();
+      const income = parseFloat(document.getElementById('workIncome').value) || 0;
+      const cost = parseFloat(document.getElementById('workCost').value) || 0;
+      if (!title || (income <= 0 && cost <= 0)) { alert('কাজের বিবরণ এবং আয় বা খরচের টাকা লিখুন।'); return; }
+      const now = Date.now();
+      records.works.unshift({ id: now, timestamp: now, title, income, cost, profit: income - cost, date: new Date(now).toLocaleDateString('bn-BD') });
+      document.getElementById('workTitle').value = '';
+      document.getElementById('workIncome').value = '';
+      document.getElementById('workCost').value = '0';
+      saveRecords(); renderAll();
+    });
+
+    function renderWorks() {
+      const isManager = hasManagerAccess();
+      const list = document.getElementById('workList');
+      list.innerHTML = '';
+      let totalWorkIncome = 0;
+      if (records.works.length === 0) list.innerHTML = '<li class="empty-msg">এখনো কোনো কাজের হিসাব যোগ করা হয়নি।</li>';
+      records.works.forEach(w => {
+        totalWorkIncome += w.income;
+        const pClass = w.profit >= 0 ? 'profit-highlight' : 'loss-highlight';
+        const pLabel = w.profit >= 0 ? `নিট লাভ: ${formatMoney(w.profit)}` : `নিট ক্ষতি: ${formatMoney(w.profit)}`;
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<div class="list-info"><strong>${w.title}</strong><small>আয়: ৳${w.income} | খরচ: ৳${w.cost} (${w.date})</small><span class="${pClass}">${pLabel}</span></div>`;
+        if (isManager) {
+          const del = document.createElement('button');
+          del.className = 'del-btn'; del.textContent = 'মুছুন';
+          del.addEventListener('click', () => {
+            records.works = records.works.filter(x => x.id !== w.id);
+            saveRecords(); renderAll();
+          });
+          li.appendChild(del);
+        }
+        list.appendChild(li);
+      });
+      document.getElementById('totalWorkBadge').textContent = `মোট আয়: ${formatMoney(totalWorkIncome)}`;
+    }
+
+    /* ================= FINANCE & PERIOD SUMMARY ================= */
+    document.getElementById('addTxBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const desc = document.getElementById('txDesc').value.trim();
+      const amount = parseFloat(document.getElementById('txAmount').value);
+      const type = document.getElementById('txType').value;
+      if (!desc || isNaN(amount) || amount <= 0) { alert('বিবরণ এবং সঠিক টাকা দিন।'); return; }
+      const now = Date.now();
+      records.transactions.unshift({ id: now, timestamp: now, desc, amount, type, date: new Date(now).toLocaleDateString('bn-BD') });
+      document.getElementById('txDesc').value = '';
+      document.getElementById('txAmount').value = '';
+      saveRecords(); renderAll();
+    });
+
+    function calculateTotals(period = 'all') {
+      let salesRev = 0, salesCost = 0;
+      records.sales.filter(s => isInPeriod(s.timestamp || s.id, period)).forEach(s => { salesRev += s.totalSell; salesCost += s.totalCost; });
+      let workRev = 0, workCost = 0;
+      records.works.filter(w => isInPeriod(w.timestamp || w.id, period)).forEach(w => { workRev += w.income; workCost += w.cost; });
+      let extraInc = 0, extraExp = 0;
+      records.transactions.filter(t => isInPeriod(t.timestamp || t.id, period)).forEach(t => {
+        if (t.type === 'income') extraInc += t.amount; else extraExp += t.amount;
+      });
+      const totalIncome = salesRev + workRev + extraInc;
+      const totalExpense = salesCost + workCost + extraExp;
+      return { salesRev, workRev, totalIncome, totalExpense, netProfit: totalIncome - totalExpense };
+    }
+
+    function renderFinance() {
+      const isManager = hasManagerAccess();
+      const fin = calculateTotals(selectedPeriod);
+      const labels = {
+        daily: 'আজকের (দৈনিক) নিট লাভ / ক্ষতি',
+        weekly: 'গত ৭ দিনের (সাপ্তাহিক) নিট লাভ / ক্ষতি',
+        monthly: 'গত ৩০ দিনের (মাসিক) নিট লাভ / ক্ষতি',
+        all: 'সর্বমোট নিট লাভ / ক্ষতি'
+      };
+      document.getElementById('sumPeriodLabel').textContent = labels[selectedPeriod];
+      document.getElementById('sumSalesRev').textContent = formatMoney(fin.salesRev);
+      document.getElementById('sumWorkRev').textContent = formatMoney(fin.workRev);
+      document.getElementById('sumTotalIncome').textContent = formatMoney(fin.totalIncome);
+      document.getElementById('sumTotalExpense').textContent = formatMoney(fin.totalExpense);
+      const netCard = document.getElementById('sumNetCard');
+      const netEl = document.getElementById('sumNetProfit');
+      const isProfit = fin.netProfit >= 0;
+      netEl.textContent = `${isProfit ? 'লাভ: ' : 'ক্ষতি: '}${formatMoney(fin.netProfit)}`;
+      netEl.className = isProfit ? 'income-text' : 'expense-text';
+      netCard.classList.toggle('loss-banner', !isProfit);
+
+      const list = document.getElementById('financeList');
+      list.innerHTML = '';
+      const filteredTx = records.transactions.filter(t => isInPeriod(t.timestamp || t.id, selectedPeriod));
+      if (filteredTx.length === 0) list.innerHTML = '<li class="empty-msg">এই সময়ে অতিরিক্ত কোনো আয়-ব্যয় নেই।</li>';
+      filteredTx.forEach(t => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<div class="list-info"><strong>${t.desc}</strong><small>${t.type === 'income' ? 'অতিরিক্ত আয়' : 'দোকানের খরচ'} • ${t.date}</small></div><div class="btn-actions"><strong class="${t.type === 'income' ? 'income-text' : 'expense-text'}">${t.type === 'income' ? '+' : '-'}${formatMoney(t.amount)}</strong></div>`;
+        if (isManager) {
+          const del = document.createElement('button');
+          del.className = 'del-btn'; del.textContent = 'মুছুন';
+          del.addEventListener('click', () => {
+            records.transactions = records.transactions.filter(x => x.id !== t.id);
+            saveRecords(); renderAll();
+          });
+          li.lastElementChild.appendChild(del);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    /* ================= PARTNERS ================= */
+    document.getElementById('addPartnerBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const name = document.getElementById('partnerName').value.trim();
+      const ratio = parseFloat(document.getElementById('partnerRatio').value);
+      if (!name || isNaN(ratio) || ratio <= 0 || ratio > 100) { alert('সঠিক নাম ও রেশিও (%) দিন।'); return; }
+      const total = records.partners.reduce((s, p) => s + p.ratio, 0);
+      if (total + ratio > 100) { alert(`মোট রেশিও ১০০% এর বেশি হবে না! বাকি আছে ${100 - total}%।`); return; }
+      records.partners.push({ id: Date.now(), name, ratio });
+      document.getElementById('partnerName').value = '';
+      document.getElementById('partnerRatio').value = '';
+      saveRecords(); renderAll();
+    });
+
+    function renderPartners() {
+      const isManager = hasManagerAccess();
+      const fin = calculateTotals('all');
+      const poolEl = document.getElementById('partnerPoolAmount');
+      poolEl.textContent = formatMoney(fin.netProfit);
+      poolEl.className = fin.netProfit >= 0 ? 'income-text' : 'expense-text';
+      const totalRatio = records.partners.reduce((s, p) => s + p.ratio, 0);
+      const rb = document.getElementById('totalRatioBadge');
+      rb.textContent = `${totalRatio}%`;
+      rb.className = totalRatio === 100 ? 'income-text' : 'warn-text';
+      document.getElementById('partnerCountBadge').textContent = `${records.partners.length} জন পার্টনার`;
+      const list = document.getElementById('partnerList');
+      list.innerHTML = '';
+      records.partners.forEach(p => {
+        const share = (fin.netProfit * p.ratio) / 100;
+        const pClass = share >= 0 ? 'profit-highlight' : 'loss-highlight';
+        const pText = share >= 0 ? `প্রাপ্য নিট লাভ: ${formatMoney(share)}` : `ক্ষতির অংশ: ${formatMoney(share)}`;
+        const li = document.createElement('li');
+        li.className = 'partner-card';
+        li.innerHTML = `<div class="list-info"><strong>${p.name}</strong> <span class="badge">শেয়ার: ${p.ratio}%</span><br/><span class="${pClass}">${pText}</span></div>`;
+        if (isManager) {
+          const del = document.createElement('button');
+          del.className = 'del-btn'; del.textContent = 'বাদ দিন';
+          del.addEventListener('click', () => {
+            records.partners = records.partners.filter(x => x.id !== p.id);
+            saveRecords(); renderAll();
+          });
+          li.appendChild(del);
+        }
+        list.appendChild(li);
+      });
+    }
+
+    /* ================= ADMIN ================= */
+    document.getElementById('addMemberBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      const name = document.getElementById('memberName').value.trim();
+      const mobile = normalizeMobile(document.getElementById('memberMobile').value);
+      const password = document.getElementById('memberPassword').value;
+      const canView = document.getElementById('memberCanView').checked;
+      if (!name || !mobile || !password) { alert('সব তথ্য পূরণ করুন।'); return; }
+      if (authState.manager && mobile === authState.manager.mobile) { alert('এটি অ্যাকাউন্টস ম্যানেজারের নম্বর।'); return; }
+      if (authState.members.some(m => normalizeMobile(m.mobile) === mobile)) { alert('এই আইডি/নম্বরে মেম্বার অ্যাকাউন্ট ইতিমধ্যেই আছে।'); return; }
+      authState.members.push({ id: Date.now(), name, mobile, password, canView });
+      document.getElementById('memberName').value = '';
+      document.getElementById('memberMobile').value = '';
+      document.getElementById('memberPassword').value = '';
+      saveAuth(); renderAdminPanel();
+    });
+
+    function renderAdminPanel() {
+      if (!hasManagerAccess()) return;
+      document.getElementById('managerSummaryBox').innerHTML = `
+        <div><strong>নাম:</strong> ${authState.manager.name}</div>
+        <div><strong>মোবাইল/আইডি:</strong> ${authState.manager.mobile}</div>
+        <div><strong>ডিভাইস কোড:</strong> ${authState.managerDeviceId}</div>
+        <div><strong>অবস্থা:</strong> <span class="income-text">স্থায়ীভাবে লককৃত (আর কোনো নতুন ম্যানেজার হবে না)</span></div>
+      `;
+      document.getElementById('memberCountBadge').textContent = `${authState.members.length} জন মেম্বার`;
+      const list = document.getElementById('memberList');
+      list.innerHTML = '';
+      if (authState.members.length === 0) list.innerHTML = '<li class="empty-msg">এখনো কোনো মেম্বার অ্যাকাউন্ট যুক্ত করা হয়নি।</li>';
+      authState.members.forEach(m => {
+        const li = document.createElement('li');
+        li.className = 'list-item';
+        li.innerHTML = `<div class="list-info"><strong>${m.name}</strong> (${m.mobile})<small>পাসওয়ার্ড: <strong>${m.password}</strong> • <strong class="${m.canView ? 'income-text' : 'expense-text'}">${m.canView ? 'লগইন অনুমোদিত' : 'বন্ধ'}</strong></small></div><div class="btn-actions"></div>`;
+        const actions = li.querySelector('.btn-actions');
+        const tog = document.createElement('button');
+        tog.className = 'toggle-btn'; tog.textContent = m.canView ? 'বন্ধ করুন' : 'চালু করুন';
+        tog.addEventListener('click', () => { m.canView = !m.canView; saveAuth(); renderAdminPanel(); });
+        const del = document.createElement('button');
+        del.className = 'del-btn'; del.textContent = 'মুছুন';
+        del.addEventListener('click', () => { authState.members = authState.members.filter(x => x.id !== m.id); saveAuth(); renderAdminPanel(); });
+        actions.appendChild(tog); actions.appendChild(del);
+        list.appendChild(li);
+      });
+    }
+
+    document.getElementById('resetBusinessDataBtn').addEventListener('click', () => {
+      if (!hasManagerAccess()) return;
+      if (confirm('সব বিক্রি, কাজ, স্টক ও হিসাব মুছে ফেলতে চান? (ম্যানেজার লক ও মেম্বার অ্যাকাউন্ট ঠিক থাকবে)')) {
+        records = {
+          products: [], sales: [], works: [], transactions: [],
+          partners: [
+            { id: 1, name: 'পার্টনার ১', ratio: 20 },
+            { id: 2, name: 'পার্টনার ২', ratio: 20 },
+            { id: 3, name: 'পার্টনার ৩', ratio: 20 },
+            { id: 4, name: 'পার্টনার ৪', ratio: 20 },
+            { id: 5, name: 'পার্টনার ৫', ratio: 20 }
+          ]
+        };
+        saveRecords(); renderAll();
+      }
+    });
+
+    function renderAll() {
+      renderStock(); renderSales(); renderWorks(); renderFinance(); renderPartners(); renderAdminPanel();
+    }
+
+    /* ================= FIREBASE REAL-TIME SYNC ================= */
+    onSnapshot(AUTH_DOC, (snap) => {
+      if (snap.exists()) {
+        const cloudAuth = snap.data();
+        authState.manager = cloudAuth.manager || null;
+        authState.managerDeviceId = cloudAuth.managerDeviceId || null;
+        authState.members = Array.isArray(cloudAuth.members) ? cloudAuth.members : [];
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+        if (!authState.activeSession) refreshLoginUI();
+        else renderAdminPanel();
+      }
+    });
+
+    onSnapshot(DATA_DOC, (snap) => {
+      if (snap.exists()) {
+        records = snap.data();
+        if (!records.works) records.works = [];
+        localStorage.setItem(DATA_KEY, JSON.stringify(records));
+        if (authState.activeSession) renderAll();
+      }
+    });
+
+    if (authState.activeSession) {
+      const s = authState.activeSession;
+      if (s.role === 'manager' && authState.manager && deviceId === authState.managerDeviceId) enterApp();
+      else if (s.role === 'member' && authState.members.find(m => normalizeMobile(m.mobile) === normalizeMobile(s.mobile) && m.canView)) enterApp();
+      else { authState.activeSession = null; localStorage.setItem(AUTH_KEY, JSON.stringify(authState)); refreshLoginUI(); }
+    } else refreshLoginUI();
+  </script>
+</body>
+</html>
