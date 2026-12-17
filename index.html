@@ -236,6 +236,7 @@
     .reset-area {
       text-align: center; padding: 14px; margin-top: 18px;
       border-radius: var(--radius-md); border: 1px dashed #fca5a5; background: #fff5f5;
+      display: flex; flex-direction: column; gap: 10px; align-items: center;
     }
     .reset-btn {
       background: #ffffff; border: 1px solid #fca5a5; color: var(--danger);
@@ -531,6 +532,7 @@
         <ul class="item-list" id="memberList"></ul>
 
         <div class="reset-area">
+          <button class="reset-btn" id="resetManagerLockBtn">ম্যানেজার ডিভাইস লক রিসেট করুন</button>
           <button class="reset-btn" id="resetBusinessDataBtn">শুধু বিজনেস ডেটা রিসেট করুন</button>
         </div>
       </div>
@@ -541,7 +543,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    /* ================= FIREBASE CONFIG ================= */
     const firebaseConfig = {
       apiKey: "AIzaSyBk8zuSHDpL_pg6Xs_0nynZrx3zkHi14es",
       authDomain: "nuba-cb797.firebaseapp.com",
@@ -635,7 +636,6 @@
       return true;
     }
 
-    /* ================= AUTH & AUTO-LOGIN ================= */
     const loginScreen = document.getElementById('loginScreen');
     const mainAppScreen = document.getElementById('mainAppScreen');
     const appShell = document.getElementById('appShell');
@@ -655,7 +655,10 @@
 
     function showError(msg) { loginError.textContent = msg; loginError.style.display = 'block'; }
     function hideError() { loginError.style.display = 'none'; }
-    function canSetupFirstManager() { return !authState.manager && !authState.managerDeviceId; }
+    function canSetupFirstManager() {
+      const noManager = !authState.manager || !authState.manager.mobile || !authState.managerDeviceId || authState.manager.locked === false;
+      return noManager;
+    }
 
     function refreshLoginUI() {
       hideError();
@@ -670,7 +673,7 @@
       }
     }
 
-    loginForm.addEventListener('submit', (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       hideError();
       const mobile = normalizeMobile(loginMobile.value);
@@ -682,20 +685,20 @@
         authState.manager = { name: 'অ্যাকাউন্টস ম্যানেজার', mobile, password, locked: true, deviceId };
         authState.managerDeviceId = deviceId;
         authState.activeSession = { role: 'manager', name: authState.manager.name, mobile };
-        saveAuth();
+        await saveAuth();
         loginMobile.value = ''; loginPassword.value = '';
         enterApp();
         return;
       }
 
-      if (authState.manager && mobile === authState.manager.mobile) {
+      if (authState.manager && mobile === normalizeMobile(authState.manager.mobile)) {
         if (deviceId !== authState.managerDeviceId) {
           showError('ম্যানেজার অ্যাকাউন্টটি শুধুমাত্র মূল ডিভাইসে লক করা। এই ডিভাইসে সাধারণ মেম্বার হিসেবে লগইন করুন।');
           return;
         }
         if (password === authState.manager.password) {
           authState.activeSession = { role: 'manager', name: authState.manager.name, mobile };
-          saveAuth();
+          await saveAuth();
           loginMobile.value = ''; loginPassword.value = '';
           enterApp();
         } else showError('অ্যাকাউন্টস ম্যানেজারের পাসওয়ার্ড সঠিক নয়।');
@@ -708,7 +711,7 @@
       if (!member.canView) { showError('এই মেম্বার অ্যাকাউন্টের লগইন/দেখার অনুমতি বন্ধ আছে।'); return; }
 
       authState.activeSession = { role: 'member', name: member.name, mobile: member.mobile };
-      saveAuth();
+      await saveAuth();
       loginMobile.value = ''; loginPassword.value = '';
       enterApp();
     });
@@ -737,7 +740,6 @@
       renderAll();
     }
 
-    /* ================= TABS ================= */
     function activateTab(tabId) {
       const isManager = authState.activeSession?.role === 'manager' && deviceId === authState.managerDeviceId;
       if (tabId === 'adminTab' && !isManager) tabId = 'salesTab';
@@ -777,7 +779,6 @@
       return authState.activeSession?.role === 'manager' && deviceId === authState.managerDeviceId;
     }
 
-    /* ================= STOCK ================= */
     document.getElementById('addStockBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       const name = document.getElementById('prodName').value.trim();
@@ -830,7 +831,6 @@
       document.getElementById('stockValueBadge').textContent = `স্টক মূল্য: ${formatMoney(totalVal)}`;
     }
 
-    /* ================= PRODUCT SALES ================= */
     const sellProductSelect = document.getElementById('sellProductSelect');
     sellProductSelect.addEventListener('change', () => {
       const prod = records.products.find(p => p.id == sellProductSelect.value);
@@ -893,7 +893,6 @@
       document.getElementById('totalSalesBadge').textContent = `মোট বিক্রি: ${formatMoney(sum)}`;
     }
 
-    /* ================= WORK / SERVICES LIST ================= */
     document.getElementById('addWorkBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       const title = document.getElementById('workTitle').value.trim();
@@ -935,7 +934,6 @@
       document.getElementById('totalWorkBadge').textContent = `মোট আয়: ${formatMoney(totalWorkIncome)}`;
     }
 
-    /* ================= FINANCE & PERIOD SUMMARY ================= */
     document.getElementById('addTxBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       const desc = document.getElementById('txDesc').value.trim();
@@ -1005,7 +1003,6 @@
       });
     }
 
-    /* ================= PARTNERS ================= */
     document.getElementById('addPartnerBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       const name = document.getElementById('partnerName').value.trim();
@@ -1052,7 +1049,6 @@
       });
     }
 
-    /* ================= ADMIN ================= */
     document.getElementById('addMemberBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       const name = document.getElementById('memberName').value.trim();
@@ -1097,6 +1093,21 @@
       });
     }
 
+    document.getElementById('resetManagerLockBtn').addEventListener('click', async () => {
+      if (!hasManagerAccess()) return;
+      if (confirm('ম্যানেজার ডিভাইস লক রিসেট করতে চান? নতুন ডিভাইস থেকে প্রথম লগইনে নতুন করে ম্যানেজার লক সেট হবে।')) {
+        authState.manager = null;
+        authState.managerDeviceId = null;
+        authState.activeSession = null;
+        await saveAuth();
+        localStorage.setItem(AUTH_KEY, JSON.stringify(authState));
+        mainAppScreen.style.display = 'none';
+        loginScreen.style.display = 'block';
+        appShell.classList.remove('viewer-only');
+        refreshLoginUI();
+      }
+    });
+
     document.getElementById('resetBusinessDataBtn').addEventListener('click', () => {
       if (!hasManagerAccess()) return;
       if (confirm('সব বিক্রি, কাজ, স্টক ও হিসাব মুছে ফেলতে চান? (ম্যানেজার লক ও মেম্বার অ্যাকাউন্ট ঠিক থাকবে)')) {
@@ -1118,7 +1129,6 @@
       renderStock(); renderSales(); renderWorks(); renderFinance(); renderPartners(); renderAdminPanel();
     }
 
-    /* ================= FIREBASE REAL-TIME SYNC ================= */
     onSnapshot(AUTH_DOC, (snap) => {
       if (snap.exists()) {
         const cloudAuth = snap.data();
