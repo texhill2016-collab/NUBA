@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>কুষ্টিয়া কম্পিউটার্স - দৈনন্দিন হিসাব নিকাশ</title>
+  <title>নোভা (NUBA) - দৈনন্দিন হিসাব নিকাশ</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -344,6 +344,44 @@
       font-weight: 700;
     }
 
+    .work-footer-photo {
+      margin-top: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .work-footer-photo .brand-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .work-footer-photo .brand-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #1e1b4b 0%, #0d9488 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .work-footer-photo img {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      display: none;
+    }
+
     /* PRINT */
     @media print {
       body { background: #ffffff !important; padding: 0 !important; }
@@ -353,6 +391,22 @@
       }
       .tab-content { display: none !important; padding: 10px 0 !important; }
       .tab-content.active { display: block !important; }
+      #reportPreviewModal.open {
+        display: block !important;
+        position: static !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      #reportPreviewModal.open .modal-card {
+        max-width: 100% !important;
+        box-shadow: none !important;
+      }
+      #reportPreviewModal.open .report-preview-box {
+        max-height: none !important;
+        overflow: visible !important;
+        border: none !important;
+        background: #fff !important;
+      }
       .item-list { max-height: none !important; overflow: visible !important; }
     }
   </style>
@@ -497,6 +551,27 @@
             <span class="badge" id="totalWorkBadge">মোট আয়: ৳০</span>
           </div>
           <ul class="item-list" id="workList"></ul>
+          <div id="workTotalSummaryCard" class="card-box" style="margin-top:12px; margin-bottom:0; background:#ecfdf5; border:1.5px solid #10b981;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong style="color:#065f46; font-size:1rem; display:block;">কাজের তালিকার মোট যোগফল</strong>
+                <small id="workSummaryBreakdown" style="color:#047857; font-size:0.88rem;">মোট আয়: ৳০ | মোট খরচ: ৳০</small>
+              </div>
+              <div style="text-align:right;">
+                <strong id="workSummaryNetTotal" style="font-size:1.18rem; color:#059669;">নিট লাভ: ৳০</strong>
+              </div>
+            </div>
+          </div>
+          <div class="work-footer-photo" id="workFooterPhoto">
+            <div class="brand-badge">
+              <div class="brand-mark">N</div>
+              <div>
+                <strong style="display:block; color:#1e1b4b; font-size:0.98rem;">নোভা (NUBA)</strong>
+                <small style="color:var(--text-muted); font-size:0.84rem;">দৈনন্দিন কাজের হিসাব • কুষ্টিয়া কম্পিউটার্স</small>
+              </div>
+            </div>
+            <img id="workFooterAvatar" alt="নোভা লোগো" />
+          </div>
         </div>
 
         <div id="stockSection" style="display:none;">
@@ -1460,7 +1535,7 @@
     document.getElementById('shareDueBtn').addEventListener('click', () => {
       let totalGiven = 0, totalRem = 0;
       let rowsHtml = '';
-      let text = `কুষ্টিয়া কম্পিউটার্স — বাকি / পাওনা খাতা (${new Date().toLocaleDateString('bn-BD')})\n------------------------\n`;
+      let text = `নোভা (NUBA) — বাকি / পাওনা খাতা (${new Date().toLocaleDateString('bn-BD')})\n------------------------\n`;
       if (records.dues.length === 0) {
         text += 'কোনো বাকি এন্ট্রি নেই।\n';
         rowsHtml = '<tr><td colspan="4" style="text-align:center;">কোনো বাকি এন্ট্রি নেই</td></tr>';
@@ -1500,9 +1575,11 @@
       const list = document.getElementById('workList');
       list.innerHTML = '';
       let totalWorkIncome = 0;
+      let totalWorkCost = 0;
       if (records.works.length === 0) list.innerHTML = '<li class="empty-msg">এখনো কোনো কাজের হিসাব যোগ করা হয়নি।</li>';
       records.works.forEach(w => {
-        totalWorkIncome += w.income;
+        totalWorkIncome += Number(w.income) || 0;
+        totalWorkCost += Number(w.cost) || 0;
         const pClass = w.profit >= 0 ? 'profit-highlight' : 'loss-highlight';
         const pLabel = w.profit >= 0 ? `নিট লাভ: ${formatMoney(w.profit)}` : `নিট ক্ষতি: ${formatMoney(w.profit)}`;
         const li = document.createElement('li');
@@ -1520,6 +1597,27 @@
         list.appendChild(li);
       });
       document.getElementById('totalWorkBadge').textContent = `মোট আয়: ${formatMoney(totalWorkIncome)}`;
+      const totalWorkNet = totalWorkIncome - totalWorkCost;
+      const workBreakdownEl = document.getElementById('workSummaryBreakdown');
+      const workNetEl = document.getElementById('workSummaryNetTotal');
+      const workCardEl = document.getElementById('workTotalSummaryCard');
+      if (workBreakdownEl && workNetEl && workCardEl) {
+        workBreakdownEl.textContent = `মোট আয়: ${formatMoney(totalWorkIncome)} | মোট খরচ: ${formatMoney(totalWorkCost)}`;
+        workNetEl.textContent = `${totalWorkNet >= 0 ? 'নিট লাভ: ' : 'নিট ক্ষতি: '}${formatMoney(totalWorkNet)}`;
+        workNetEl.style.color = totalWorkNet >= 0 ? '#059669' : '#dc2626';
+        workCardEl.style.background = totalWorkNet >= 0 ? '#ecfdf5' : '#fef2f2';
+        workCardEl.style.borderColor = totalWorkNet >= 0 ? '#10b981' : '#ef4444';
+      }
+      const mgrPhoto = authState.manager ? getProfile(authState.manager.mobile).photo : '';
+      const footerImg = document.getElementById('workFooterAvatar');
+      if (footerImg) {
+        if (mgrPhoto) {
+          footerImg.src = mgrPhoto;
+          footerImg.style.display = 'block';
+        } else {
+          footerImg.style.display = 'none';
+        }
+      }
     }
 
     /* ================= FINANCE & REPORT PRINT/SHARE ================= */
@@ -1648,17 +1746,57 @@
 
     document.getElementById('nativeShareReportBtn').addEventListener('click', () => {
       if (navigator.share) {
-        navigator.share({ title: 'কুষ্টিয়া কম্পিউটার্স রিপোর্ট', text: lastPreviewPlainText }).catch(() => {});
+        navigator.share({ title: 'নোভা (NUBA) রিপোর্ট', text: lastPreviewPlainText }).catch(() => {});
       } else {
         alert('আপনার অ্যাপ/ব্রাউজারে সরাসরি শেয়ার অপশন নেই। অনুগ্রহ করে "টেক্সট কপি করুন" বাটনে চাপ দিয়ে যেকোনো জায়গায় পেস্ট করুন।');
       }
     });
 
-    document.getElementById('modalPrintReportBtn').addEventListener('click', () => {
-      window.print();
-    });
+    function triggerPrintOrPdf() {
+      const prevTitle = document.title;
+      const modalTitle = document.getElementById('reportPreviewTitle')?.textContent || 'রিপোর্ট';
+      const previewHtml = document.getElementById('reportPreviewContent')?.innerHTML || '';
+      document.title = ''নোভা (NUBA) - ' + modalTitle;
 
-    document.getElementById('printReportBtn').addEventListener('click', () => window.print());
+      try {
+        // First try standard print (works in Chrome/Safari/modern WebViews)
+        window.print();
+      } catch (e) {}
+
+      // Fallback for WebViews/AppsGeyser where window.print() is blocked or no-op
+      setTimeout(() => {
+        const w = window.open('', '_blank');
+        if (w && w.document) {
+          w.document.open();
+          w.document.write(`<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${document.title}</title>
+            <style>
+              body{font-family:'Hind Siliguri',sans-serif;padding:20px;color:#0f172a;}
+              table{width:100%;border-collapse:collapse;margin-top:10px;}
+              th,td{border:1px solid #cbd5e1;padding:7px 9px;text-align:left;}
+              th{background:#e2e8f0;}
+              .no-print{margin-bottom:14px;}
+              @media print{.no-print{display:none;}}
+            </style></head><body>
+            <div class="no-print"><button onclick="window.print()" style="padding:10px 16px;font-size:16px;cursor:pointer;">প্রিন্ট / Save as PDF</button></div>
+            ${previewHtml}
+            </body></html>`);
+          w.document.close();
+          try { w.focus(); w.print(); } catch (e) {}
+        }
+        document.title = prevTitle;
+      }, 300);
+    }
+
+    document.getElementById('modalPrintReportBtn').addEventListener('click', triggerPrintOrPdf);
+
+    document.getElementById('printReportBtn').addEventListener('click', () => {
+      document.getElementById('shareReportBtn').click();
+      setTimeout(() => {
+        if (document.getElementById('reportPreviewModal').classList.contains('open')) {
+          triggerPrintOrPdf();
+        }
+      }, 120);
+    });
     document.getElementById('shareReportBtn').addEventListener('click', () => {
       const fin = calculateTotals(selectedPeriod);
       const labels = { daily: 'আজকে (দৈনিক)', yesterday: 'গতকাল', weekly: 'গত ৭ দিন', monthly: '১ মাস (৩০ দিন)', all: 'সব সময়' };
@@ -1667,7 +1805,7 @@
       const filteredWorks = records.works.filter(w => isInPeriod(w.timestamp || w.id, selectedPeriod));
       const filteredTx = records.transactions.filter(t => isInPeriod(t.timestamp || t.id, selectedPeriod));
 
-      let plainText = `কুষ্টিয়া কম্পিউটার্স — সামারি রিপোর্ট (${periodTitle})\n` +
+      let plainText = `নোভা (NUBA) — সামারি রিপোর্ট (${periodTitle})\n` +
         `তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n========================\n` +
         `নগদ পণ্য বিক্রি আয়: ${fin.salesRev}৳\n` +
         `কাজের তালিকা আয়: ${fin.workRev}৳\n` +
@@ -1688,10 +1826,16 @@
       if (filteredWorks.length > 0) {
         plainText += `\n[কাজের তালিকা (${filteredWorks.length}টি)]\n`;
         detailHtml += `<div style="margin-top:10px;font-weight:700;color:#1e293b;">কাজের তালিকা:</div><table class="report-sheet-table"><thead><tr><th>কাজ</th><th>আয়</th><th>খরচ</th></tr></thead><tbody>`;
+        let pWorkInc = 0, pWorkCost = 0;
         filteredWorks.forEach(w => {
+          pWorkInc += Number(w.income) || 0;
+          pWorkCost += Number(w.cost) || 0;
           plainText += `- ${w.title}: আয় ${w.income}৳, খরচ ${w.cost}৳\n`;
           detailHtml += `<tr><td>${w.title}</td><td>৳${w.income}</td><td>৳${w.cost}</td></tr>`;
         });
+        const pWorkNet = pWorkInc - pWorkCost;
+        plainText += `মোট কাজ: আয় ${pWorkInc}৳ | খরচ ${pWorkCost}৳ | নিট ${pWorkNet >= 0 ? 'লাভ' : 'ক্ষতি'} ${pWorkNet}৳\n`;
+        detailHtml += `<tr style="background:#f1f5f9;font-weight:700;"><td>মোট যোগফল (নিট: ${formatMoney(pWorkNet)})</td><td>৳${pWorkInc}</td><td>৳${pWorkCost}</td></tr>`;
         detailHtml += `</tbody></table>`;
       }
       if (filteredTx.length > 0) {
@@ -1706,8 +1850,8 @@
       }
 
       const htmlPreview = `<div style="text-align:center;margin-bottom:8px;">` +
-        `<strong style="font-size:1.15rem;color:#1e1b4b;">কুষ্টিয়া কম্পিউটার্স</strong><br/>` +
-        `<small>দৈনন্দিন হিসাব নিকাশ • ${periodTitle} (${new Date().toLocaleDateString('bn-BD')})</small></div>` +
+        `<strong style="font-size:1.15rem;color:#1e1b4b;">নোভা (NUBA)</strong><br/>` +
+        `<small>কুষ্টিয়া কম্পিউটার্স • দৈনন্দিন হিসাব নিকাশ • ${periodTitle} (${new Date().toLocaleDateString('bn-BD')})</small></div>` +
         `<table class="report-sheet-table"><tbody>` +
         `<tr><td>নগদ পণ্য বিক্রি আয়</td><td style="text-align:right;font-weight:700;color:#059669;">${formatMoney(fin.salesRev)}</td></tr>` +
         `<tr><td>কাজের তালিকা আয়</td><td style="text-align:right;font-weight:700;color:#059669;">${formatMoney(fin.workRev)}</td></tr>` +
@@ -1716,7 +1860,12 @@
         `<tr style="background:${fin.netProfit >= 0 ? '#dcfce7' : '#fee2e2'};"><td><strong>নিট ${fin.netProfit >= 0 ? 'লাভ' : 'ক্ষতি'}</strong></td><td style="text-align:right;font-weight:700;font-size:1rem;">${formatMoney(fin.netProfit)}</td></tr>` +
         `</tbody></table>` + detailHtml;
 
-      openReportPreview(`রিপোর্ট প্রিভিউ — ${periodTitle}`, htmlPreview, plainText);
+      const mgrPhotoForReport = authState.manager ? getProfile(authState.manager.mobile).photo : '';
+      const reportFooterHtml = `<div style="margin-top:14px;padding-top:10px;border-top:1px dashed #cbd5e1;display:flex;align-items:center;justify-content:space-between;gap:10px;">` +
+        `<div><strong style="color:#1e1b4b;">নোভা (NUBA)</strong><br/><small style="color:#64748b;">দৈনন্দিন হিসাব নিকাশ</small></div>` +
+        (mgrPhotoForReport ? `<img src="${mgrPhotoForReport}" alt="নোভা" style="width:44px;height:44px;border-radius:10px;object-fit:cover;border:1px solid #cbd5e1;" />` : `<span style="background:#eef2ff;color:#3730a3;padding:4px 10px;border-radius:8px;font-weight:700;font-size:0.82rem;">NUBA</span>`) +
+        `</div>`;
+      openReportPreview(`রিপোর্ট প্রিভিউ — ${periodTitle}`, htmlPreview + reportFooterHtml, plainText);
     });
 
     /* ================= PARTNERS (DAILY P&L) ================= */
