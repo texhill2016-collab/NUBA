@@ -1840,7 +1840,7 @@
       const filteredWorks = records.works.filter(w => isInPeriod(w.timestamp || w.id, selectedPeriod));
       const filteredTx = records.transactions.filter(t => isInPeriod(t.timestamp || t.id, selectedPeriod));
 
-      let plainText = `নোভা (NUBA) — সামারি রিপোর্ট (${periodTitle})\n` +
+      let plainText = `কুষ্টিয়া কম্পিউটার্স — দৈনন্দিন হিসাব নিকাশ (${periodTitle})\n` +
         `তারিখ: ${new Date().toLocaleDateString('bn-BD')}\n========================\n` +
         `নগদ পণ্য বিক্রি আয়: ${fin.salesRev}৳\n` +
         `কাজের তালিকা আয়: ${fin.workRev}৳\n` +
@@ -1885,8 +1885,9 @@
       }
 
       const htmlPreview = `<div style="text-align:center;margin-bottom:8px;">` +
-        `<strong style="font-size:1.15rem;color:#1e1b4b;">নোভা (NUBA)</strong><br/>` +
-        `<small>কুষ্টিয়া কম্পিউটার্স • দৈনন্দিন হিসাব নিকাশ • ${periodTitle} (${new Date().toLocaleDateString('bn-BD')})</small></div>` +
+        `<strong style="font-size:1.25rem;color:#1e1b4b;">কুষ্টিয়া কম্পিউটার্স</strong><br/>` +
+        `<span style="font-size:0.95rem;font-weight:600;color:#334155;">দৈনন্দিন হিসাব নিকাশ</span><br/>` +
+        `<small style="color:#64748b;">${periodTitle} (${new Date().toLocaleDateString('bn-BD')})</small></div>` +
         `<table class="report-sheet-table"><tbody>` +
         `<tr><td>নগদ পণ্য বিক্রি আয়</td><td style="text-align:right;font-weight:700;color:#059669;">${formatMoney(fin.salesRev)}</td></tr>` +
         `<tr><td>কাজের তালিকা আয়</td><td style="text-align:right;font-weight:700;color:#059669;">${formatMoney(fin.workRev)}</td></tr>` +
