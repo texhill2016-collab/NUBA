@@ -450,6 +450,10 @@
         <div class="error-msg" id="loginError"></div>
         <button type="submit" class="primary-btn" id="loginSubmitBtn">লগইন করুন</button>
       </form>
+      <div id="loginRecoveryBox" style="display:none; max-width:400px; margin:12px auto 0; background:#fffbeb; border:1px solid #f59e0b; border-radius:10px; padding:12px; font-size:0.88rem; color:#92400e; text-align:left;">
+        <strong>ডিভাইস/লগইন সমস্যার সমাধান:</strong> যদি আপনি আগে এই অ্যাকাউন্টে লগইন করে থাকেন এবং এখন লগইন না নেয়, তবে নিচের বাটনে চাপ দিয়ে এই ডিভাইসকে ম্যানেজার হিসেবে পুনরায় সিঙ্ক বা লক করতে পারেন।
+        <button type="button" class="primary-btn warn-btn" id="rebindManagerDeviceBtn" style="margin-top:8px; min-height:40px; font-size:0.9rem;">এই ডিভাইসে ম্যানেজার লক আপডেট করুন</button>
+      </div>
     </div>
 
     <!-- MAIN APP -->
@@ -1097,8 +1101,17 @@
       e.target.textContent = isPass ? 'লুকান' : 'দেখুন';
     });
 
-    function showError(msg) { loginError.textContent = msg; loginError.style.display = 'block'; }
-    function hideError() { loginError.style.display = 'none'; }
+    function showError(msg) {
+      loginError.textContent = msg;
+      loginError.style.display = 'block';
+      const rec = document.getElementById('loginRecoveryBox');
+      if (rec) rec.style.display = 'block';
+    }
+    function hideError() {
+      loginError.style.display = 'none';
+      const rec = document.getElementById('loginRecoveryBox');
+      if (rec) rec.style.display = 'none';
+    }
     function canSetupFirstManager() {
       return !authState.manager || !authState.manager.mobile || !authState.managerDeviceId || authState.manager.locked === false;
     }
@@ -1166,6 +1179,28 @@
       appShell.classList.remove('viewer-only');
       refreshLoginUI();
     });
+
+    document.getElementById('rebindManagerDeviceBtn')?.addEventListener('click', async () => {
+      const mobile = normalizeMobile(loginMobile.value) || (authState.manager?.mobile ? normalizeMobile(authState.manager.mobile) : '');
+      const password = loginPassword.value || authState.manager?.password || '';
+      if (!mobile || !password) {
+        alert('আগে মোবাইল নম্বর এবং পাসওয়ার্ড লিখুন, তারপর এই বাটনে চাপ দিন।');
+        return;
+      }
+      authState.manager = {
+        name: authState.manager?.name || 'অ্যাকাউন্টস ম্যানেজার',
+        mobile,
+        password,
+        locked: true,
+        deviceId
+      };
+      authState.managerDeviceId = deviceId;
+      authState.activeSession = { role: 'manager', name: authState.manager.name, mobile };
+      await saveAuth();
+      hideError();
+      enterApp();
+    });
+
 
     function enterApp() {
       const session = authState.activeSession;
@@ -1756,7 +1791,7 @@
       const prevTitle = document.title;
       const modalTitle = document.getElementById('reportPreviewTitle')?.textContent || 'রিপোর্ট';
       const previewHtml = document.getElementById('reportPreviewContent')?.innerHTML || '';
-      document.title = ''নোভা (NUBA) - ' + modalTitle;
+      document.title = 'নোভা (NUBA) - ' + modalTitle;
 
       try {
         // First try standard print (works in Chrome/Safari/modern WebViews)
